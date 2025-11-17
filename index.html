@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Informasi SMAN 1 DRAMAGA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #fce4ec; /* Pink background */
+            background-image: 
+                radial-gradient(circle at 100% 0%, #f8bbd0 0%, #fce4ec 25%),
+                radial-gradient(circle at 0% 100%, #f48fb1 0%, #fce4ec 25%);
+        }
+        .modal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hidden {
+            display: none;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #report-content, #report-content * {
+                visibility: visible;
+            }
+            #report-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Konten Aplikasi -->
+    <div id="app-container" class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
+        <!-- Header -->
+        <header class="bg-white/80 backdrop-blur-sm p-4 rounded-xl shadow-lg flex items-center justify-between mb-6">
+            <div class="flex items-center space-x-4">
+                <img src="https://sman1dramaga.sch.id/wp-content/uploads/2022/10/logo-removebg-preview-300x300.png" alt="Logo SMAN 1 Dramaga" class="h-12 w-12 object-contain">
+                <div>
+                     <h1 class="text-xl md:text-2xl font-bold text-pink-700">Portal Informasi</h1>
+                     <h2 class="text-lg md:text-xl font-semibold text-pink-600">SMAN 1 DRAMAGA</h2>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button id="admin-panel-btn" class="hidden bg-purple-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-purple-600 transition-colors">Panel Admin</button>
+                <button id="admin-login-btn" class="bg-pink-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-pink-600 transition-colors">Login Admin</button>
+                <button id="admin-logout-btn" class="hidden bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="bg-white/80 backdrop-blur-sm p-4 sm:p-6 rounded-xl shadow-lg">
+            <!-- Tabs -->
+            <div class="border-b border-gray-200 mb-4">
+                <nav class="-mb-px flex space-x-4 sm:space-x-8 tabs" aria-label="Tabs">
+                    <button data-tab="berita" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-pink-500 text-pink-600">
+                        Berita Sekolah
+                    </button>
+                    <button data-tab="agenda" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                        Agenda Kegiatan
+                    </button>
+                    <button data-tab="pengumuman" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                        Pengumuman Resmi
+                    </button>
+                </nav>
+            </div>
+
+            <div class="admin-only justify-end mb-4" style="display: none;">
+                <button id="add-info-btn" class="bg-pink-600 text-white px-4 py-2 rounded-lg hover:bg-pink-700 flex items-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                    <span>Tambah Informasi</span>
+                </button>
+            </div>
+
+            <!-- Content Lists -->
+            <div id="content-lists">
+                <!-- Berita Content -->
+                <div id="berita-content">
+                    <div class="mb-4"><label for="filter-berita" class="text-sm font-medium text-gray-700">Filter:</label><select id="filter-berita" data-type="berita" class="filter-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-pink-500 focus:border-pink-500 sm:text-sm rounded-md"><option value="semua">Semua</option><option value="false">Baru</option><option value="true">Selesai</option></select></div>
+                    <div id="berita-list" class="space-y-4"><p class="text-center text-gray-500 py-4">Memuat data...</p></div>
+                </div>
+                <!-- Agenda Content -->
+                <div id="agenda-content" class="hidden">
+                    <div class="mb-4"><label for="filter-agenda" class="text-sm font-medium text-gray-700">Filter:</label><select id="filter-agenda" data-type="agenda" class="filter-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-pink-500 focus:border-pink-500 sm:text-sm rounded-md"><option value="semua">Semua</option><option value="false">Baru</option><option value="true">Selesai</option></select></div>
+                    <div id="agenda-list" class="space-y-4"><p class="text-center text-gray-500 py-4">Memuat data...</p></div>
+                </div>
+                <!-- Pengumuman Content -->
+                <div id="pengumuman-content" class="hidden">
+                    <div class="mb-4"><label for="filter-pengumuman" class="text-sm font-medium text-gray-700">Filter:</label><select id="filter-pengumuman" data-type="pengumuman" class="filter-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-pink-500 focus:border-pink-500 sm:text-sm rounded-md"><option value="semua">Semua</option><option value="false">Baru</option><option value="true">Selesai</option></select></div>
+                    <div id="pengumuman-list" class="space-y-4"><p class="text-center text-gray-500 py-4">Memuat data...</p></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Admin Login Modal -->
+    <div id="admin-login-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-sm">
+            <h2 class="text-2xl font-bold text-center mb-6">Login Administrator</h2>
+            <form id="admin-login-form">
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500">
+                </div>
+                <div class="flex items-center justify-end mt-6 space-x-2">
+                    <button type="button" data-action="close-modal" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-pink-600 text-white rounded-md hover:bg-pink-700">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Modal -->
+    <div id="add-edit-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+            <h2 id="modal-title" class="text-2xl font-bold mb-6">Tambah Informasi</h2>
+            <form id="add-edit-form">
+                <input type="hidden" id="type" name="type">
+                <div>
+                    <label for="judul" class="block text-sm font-medium text-gray-700">Judul</label>
+                    <input type="text" id="judul" name="judul" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500">
+                </div>
+                <div class="mt-4">
+                    <label for="konten" class="block text-sm font-medium text-gray-700">Konten</label>
+                    <textarea id="konten" name="konten" rows="4" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500"></textarea>
+                </div>
+                <div class="flex items-center justify-end mt-6 space-x-2">
+                    <button type="button" data-action="close-modal" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-pink-600 text-white rounded-md hover:bg-pink-700">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Report Modal -->
+    <div id="admin-report-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Rekapitulasi Informasi</h2>
+                <button data-action="close-modal" class="text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button>
+            </div>
+            <div class="flex justify-center space-x-4 mb-6 border-b pb-4">
+                <button id="report-weekly" class="px-4 py-2 bg-purple-100 text-purple-800 rounded-md hover:bg-purple-200">Mingguan</button>
+                <button id="report-monthly" class="px-4 py-2 bg-purple-100 text-purple-800 rounded-md hover:bg-purple-200">Bulanan</button>
+                <button id="report-yearly" class="px-4 py-2 bg-purple-100 text-purple-800 rounded-md hover:bg-purple-200">Tahunan</button>
+            </div>
+            <div id="report-content" class="max-h-96 overflow-y-auto">
+                <p class="text-center text-gray-500">Pilih periode untuk melihat rekapitulasi.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+        // --- PENGATURAN PENTING ---
+        // Ganti dengan URL dan Anon Key Supabase Anda.
+        const SUPABASE_URL = 'https://mfhtwcievtjzqngpcmru.supabase.co'; 
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1maHR3Y2lldnRqenFuZ3BjbXJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI4MjI5NTUsImV4cCI6MjA3ODM5ODk1NX0.eigkdoNnOVa-htRIIUsa-6Yw0OIY9nlRqPnGvY3FR-s';
+        // -------------------------
+
+        // Deklarasi variabel utama
+        let supabase;
+        const state = {
+            isAdmin: false,
+            berita: [],
+            agenda: [],
+            pengumuman: [],
+            currentTab: 'berita',
+            editingItem: null,
+            filter: {
+                berita: 'semua',
+                agenda: 'semua',
+                pengumuman: 'semua'
+            }
+        };
+
+        // Fungsi untuk merender konten ke UI berdasarkan state
+        function render() {
+            const tabs = {
+                berita: document.getElementById('berita-content'),
+                agenda: document.getElementById('agenda-content'),
+                pengumuman: document.getElementById('pengumuman-content')
+            };
+
+            const tabButtons = document.querySelectorAll('[data-tab]');
+            tabButtons.forEach(button => {
+                if (button.dataset.tab === state.currentTab) {
+                    button.classList.add('border-pink-500', 'text-pink-600');
+                    button.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                } else {
+                    button.classList.remove('border-pink-500', 'text-pink-600');
+                    button.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                }
+            });
+
+            Object.keys(tabs).forEach(key => {
+                tabs[key].classList.toggle('hidden', key !== state.currentTab);
+            });
+            
+            renderList('berita', state.berita, 'berita-list');
+            renderList('agenda', state.agenda, 'agenda-list');
+            renderList('pengumuman', state.pengumuman, 'pengumuman-list');
+
+            const adminElements = document.querySelectorAll('.admin-only');
+            adminElements.forEach(el => el.style.display = state.isAdmin ? 'flex' : 'none');
+
+            document.getElementById('admin-login-btn').style.display = state.isAdmin ? 'none' : 'block';
+            document.getElementById('admin-logout-btn').style.display = state.isAdmin ? 'block' : 'none';
+            document.getElementById('admin-panel-btn').style.display = state.isAdmin ? 'block' : 'none';
+        }
+
+        // Fungsi untuk merender daftar item (berita, agenda, dll)
+        function renderList(type, data, elementId) {
+            const listElement = document.getElementById(elementId);
+            listElement.innerHTML = '';
+            
+            const filteredData = data.filter(item => {
+                if(state.filter[type] === 'semua') return true;
+                return item.is_selesai === (state.filter[type] === 'true'); // Filter 'true'/'false'
+            });
+            
+            if (filteredData.length === 0) {
+                listElement.innerHTML = `<p class="text-gray-500 text-center py-8">Belum ada informasi.</p>`;
+                return;
+            }
+
+            filteredData.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            filteredData.forEach(item => {
+                const itemElement = document.createElement('div');
+                const formattedDate = new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+                itemElement.className = `bg-white p-5 rounded-lg shadow-md transition-transform hover:scale-105 border-l-4 ${item.is_selesai ? 'border-green-400 opacity-70' : 'border-pink-400'}`;
+                itemElement.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">${item.judul}</h3>
+                            <p class="text-gray-600 mt-2 whitespace-pre-wrap">${item.konten}</p>
+                            <p class="text-xs text-gray-400 mt-3">Diposting pada: ${formattedDate}</p>
+                        </div>
+                        <div class="flex-shrink-0 ml-4">
+                            ${item.is_selesai ? 
+                                '<span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full">Selesai</span>' : 
+                                '<span class="px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded-full">Baru</span>'
+                            }
+                        </div>
+                    </div>
+                    <div class="admin-only mt-4 pt-4 border-t border-gray-200 space-x-2" style="display: ${state.isAdmin ? 'flex' : 'none'};">
+                        <button data-action="toggle-selesai" data-id="${item.id}" data-type="${type}" data-status="${item.is_selesai}" class="text-xs px-3 py-1 rounded-md ${item.is_selesai ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-green-500 hover:bg-green-600'} text-white transition-colors">
+                            ${item.is_selesai ? 'Batal Selesai' : 'Tandai Selesai'}
+                        </button>
+                        <button data-action="edit" data-id="${item.id}" data-type="${type}" class="text-xs px-3 py-1 rounded-md bg-blue-500 hover:bg-blue-600 text-white transition-colors">Edit</button>
+                        <button data-action="delete" data-id="${item.id}" data-type="${type}" class="text-xs px-3 py-1 rounded-md bg-red-500 hover:bg-red-600 text-white transition-colors">Hapus</button>
+                    </div>
+                `;
+                listElement.appendChild(itemElement);
+            });
+        }
+        
+        // Fungsi untuk mengambil data dari Supabase
+        async function fetchData() {
+            try {
+                const { data: berita, error: errorBerita } = await supabase.from('berita').select('*');
+                if (errorBerita) throw errorBerita;
+                state.berita = berita;
+
+                const { data: agenda, error: errorAgenda } = await supabase.from('agenda').select('*');
+                if (errorAgenda) throw errorAgenda;
+                state.agenda = agenda;
+
+                const { data: pengumuman, error: errorPengumuman } = await supabase.from('pengumuman').select('*');
+                if (errorPengumuman) throw errorPengumuman;
+                state.pengumuman = pengumuman;
+                
+            } catch (error) {
+                console.error("Error fetching data:", error);
+                alert("Gagal memuat data. Periksa koneksi dan konfigurasi Supabase Anda.");
+            } finally {
+                render(); // Selalu render, baik berhasil maupun gagal (untuk menampilkan pesan error)
+            }
+        }
+
+        // Fungsi-fungsi untuk menangani interaksi pengguna
+        function handleTabClick(event) {
+            const tab = event.target.closest('[data-tab]');
+            if (tab) {
+                state.currentTab = tab.dataset.tab;
+                render();
+            }
+        }
+        
+        function handleFilterChange(event) {
+            const select = event.target;
+            const type = select.dataset.type;
+            if(type) {
+                state.filter[type] = select.value;
+                render();
+            }
+        }
+
+        function showModal(modalId) { document.getElementById(modalId).classList.remove('hidden'); }
+        function hideModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const judul = form.judul.value;
+            const konten = form.konten.value;
+            const type = form.type.value;
+
+            try {
+                if (state.editingItem) {
+                    const { error } = await supabase.from(type).update({ judul, konten }).eq('id', state.editingItem.id);
+                    if (error) throw error;
+                } else {
+                    const { error } = await supabase.from(type).insert([{ judul, konten }]);
+                    if (error) throw error;
+                }
+                
+                hideModal('add-edit-modal');
+                state.editingItem = null;
+                await fetchData();
+            } catch (error) {
+                console.error("Error submitting form:", error);
+                alert("Gagal menyimpan data.");
+            }
+        }
+
+        async function handleListActions(event) {
+            const button = event.target.closest('button[data-action]');
+            if (!button) return;
+
+            const action = button.dataset.action;
+            const id = button.dataset.id;
+            const type = button.dataset.type;
+
+            if (action === 'edit') {
+                const item = state[type].find(i => i.id == id);
+                state.editingItem = item;
+                const form = document.getElementById('add-edit-form');
+                form.judul.value = item.judul;
+                form.konten.value = item.konten;
+                form.type.value = type;
+                document.getElementById('modal-title').innerText = 'Edit Informasi';
+                showModal('add-edit-modal');
+            } else if (action === 'delete') {
+                if (confirm('Apakah Anda yakin ingin menghapus item ini?')) {
+                    try {
+                        const { error } = await supabase.from(type).delete().eq('id', id);
+                        if (error) throw error;
+                        await fetchData();
+                    } catch (error) {
+                        console.error("Error deleting item:", error);
+                        alert("Gagal menghapus data.");
+                    }
+                }
+            } else if (action === 'toggle-selesai') {
+                const newStatus = button.dataset.status !== 'true';
+                try {
+                    const { error } = await supabase.from(type).update({ is_selesai: newStatus }).eq('id', id);
+                    if (error) throw error;
+                    await fetchData();
+                } catch (error) {
+                    console.error("Error updating status:", error);
+                    alert("Gagal memperbarui status.");
+                }
+            }
+        }
+        
+        async function generateReport(period) {
+            const now = new Date();
+            let startDate;
+
+            if (period === 'mingguan') {
+                startDate = new Date(now.setDate(now.getDate() - 7));
+            } else if (period === 'bulanan') {
+                startDate = new Date(now.setMonth(now.getMonth() - 1));
+            } else if (period === 'tahunan') {
+                startDate = new Date(now.setFullYear(now.getFullYear() - 1));
+            }
+
+            const reportContentEl = document.getElementById('report-content');
+            reportContentEl.innerHTML = '<p class="text-center">Memuat laporan...</p>';
+            
+            try {
+                const { data: berita, error: bE } = await supabase.from('berita').select().gte('created_at', startDate.toISOString());
+                if (bE) throw bE;
+                const { data: agenda, error: aE } = await supabase.from('agenda').select().gte('created_at', startDate.toISOString());
+                if (aE) throw aE;
+                const { data: peng, error: pE } = await supabase.from('pengumuman').select().gte('created_at', startDate.toISOString());
+                if (pE) throw pE;
+
+                const createList = (items) => items.map(i => `<li>${i.judul}</li>`).join('') || '<li>Tidak ada data.</li>';
+
+                reportContentEl.innerHTML = `
+                    <h3 class="text-xl font-bold mb-4">Laporan ${period.charAt(0).toUpperCase() + period.slice(1)}</h3>
+                    <div class="space-y-4">
+                        <div><h4 class="font-semibold">Berita (${berita.length} item)</h4><ul class="list-disc pl-5 text-sm">${createList(berita)}</ul></div>
+                        <div><h4 class="font-semibold">Agenda (${agenda.length} item)</h4><ul class="list-disc pl-5 text-sm">${createList(agenda)}</ul></div>
+                        <div><h4 class="font-semibold">Pengumuman (${peng.length} item)</h4><ul class="list-disc pl-5 text-sm">${createList(peng)}</ul></div>
+                    </div>
+                    <div class="mt-6 text-center"><button onclick="window.print()" class="bg-pink-500 text-white px-4 py-2 rounded-lg hover:bg-pink-600">Cetak Laporan</button></div>`;
+            } catch (error) {
+                console.error("Gagal membuat laporan:", error);
+                reportContentEl.innerHTML = '<p class="text-center text-red-500">Gagal membuat laporan.</p>';
+            }
+        }
+        
+        // --- Titik Mulai Aplikasi ---
+        // Menunggu sampai seluruh halaman HTML dimuat sebelum menjalankan JavaScript
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Cek Konfigurasi ---
+            // Jika URL/Key belum diisi, tampilkan pesan dan hentikan inisialisasi aplikasi.
+            if (SUPABASE_URL === 'URL_SUPABASE_ANDA' || SUPABASE_ANON_KEY === 'ANON_KEY_SUPABASE_ANDA') {
+                document.getElementById('app-container').innerHTML = `
+                    <div class="bg-white p-8 rounded-lg shadow-2xl text-center max-w-2xl mx-auto mt-20">
+                        <h1 class="text-2xl font-bold text-red-700 mb-4">Konfigurasi Diperlukan!</h1>
+                        <p class="text-gray-700">
+                            Harap buka file <code class="bg-red-200 text-red-800 px-2 py-1 rounded">index.html</code> dan ganti nilai 
+                            <code class="bg-red-200 text-red-800 px-2 py-1 rounded">SUPABASE_URL</code> dan 
+                            <code class="bg-red-200 text-red-800 px-2 py-1 rounded">SUPABASE_ANON_KEY</code> 
+                            dengan kredensial dari project Supabase Anda.
+                        </p>
+                        <p class="mt-4 text-sm text-gray-500">Lihat file 'petunjuk.md' untuk panduan lengkap.</p>
+                    </div>
+                `;
+                // Hentikan eksekusi sisa fungsi ini agar tidak terjadi error.
+                return;
+            }
+
+            // Inisialisasi Supabase Client
+            supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            
+            // Ambil data awal
+            fetchData();
+
+            // Pasang semua event listener ke elemen-elemen UI
+            document.querySelector('.tabs').addEventListener('click', handleTabClick);
+            document.querySelectorAll('.filter-select').forEach(el => el.addEventListener('change', handleFilterChange));
+
+            document.getElementById('admin-login-btn').addEventListener('click', () => showModal('admin-login-modal'));
+            document.getElementById('admin-panel-btn').addEventListener('click', () => showModal('admin-report-modal'));
+            
+            document.querySelectorAll('[data-action="close-modal"]').forEach(btn => {
+                btn.addEventListener('click', () => hideModal(btn.closest('.modal').id));
+            });
+
+            document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const password = document.getElementById('password').value;
+                if (password === '190708') {
+                    state.isAdmin = true;
+                    hideModal('admin-login-modal');
+                    document.getElementById('password').value = '';
+                    render();
+                } else {
+                    alert('Password salah!');
+                }
+            });
+            
+            document.getElementById('admin-logout-btn').addEventListener('click', () => {
+                state.isAdmin = false;
+                render();
+            });
+            
+            document.getElementById('add-info-btn').addEventListener('click', () => {
+                state.editingItem = null;
+                const form = document.getElementById('add-edit-form');
+                form.reset();
+                form.type.value = state.currentTab;
+                document.getElementById('modal-title').innerText = 'Tambah Informasi Baru';
+                showModal('add-edit-modal');
+            });
+            
+            document.getElementById('add-edit-form').addEventListener('submit', handleFormSubmit);
+            document.getElementById('content-lists').addEventListener('click', handleListActions);
+
+            document.getElementById('report-weekly').addEventListener('click', () => generateReport('mingguan'));
+            document.getElementById('report-monthly').addEventListener('click', () => generateReport('bulanan'));
+            document.getElementById('report-yearly').addEventListener('click', () => generateReport('tahunan'));
+        });
+    </script>
+</body>
+</html>
